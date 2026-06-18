@@ -1,50 +1,225 @@
-# Welcome to your Expo app 👋
+# 📱 Cleanify Mobile App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+![React Native](https://img.shields.io/badge/React_Native-0.81-blue)
+![Expo](https://img.shields.io/badge/Expo-54-black)
+![Axios](https://img.shields.io/badge/Axios-HTTP_Client-purple)
+![Mobile](https://img.shields.io/badge/Platform-Mobile-success)
+![License](https://img.shields.io/badge/License-Educational-success)
 
-## Get started
+Aplikasi mobile pelanggan untuk **Cleanify Laundry POS Ecosystem** yang dibangun menggunakan React Native dan Expo.
 
-1. Install dependencies
 
-   ```bash
-   npm install
-   ```
 
-2. Start the app
+---
 
-   ```bash
-   npx expo start
-   ```
+## 📖 Deskripsi Project
 
-In the output, you'll find options to open the app in a
+Cleanify Mobile merupakan aplikasi yang digunakan oleh pelanggan laundry untuk memantau status cucian secara real-time.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Aplikasi terhubung langsung dengan Cleanify Backend API sehingga pelanggan dapat melihat perkembangan laundry tanpa harus menghubungi petugas.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+---
 
-## Get a fresh project
+## 🎯 Tujuan Project
 
-When you're ready, run:
+* Memberikan transparansi proses laundry kepada pelanggan.
+* Memudahkan pelanggan memantau status cucian.
+* Menyediakan akses informasi transaksi secara real-time.
+* Mengintegrasikan layanan laundry dengan aplikasi mobile.
 
-```bash
-npm run reset-project
+---
+
+## ✨ Fitur Utama
+
+### 🔐 Authentication
+
+* Login Customer
+* Penyimpanan Token menggunakan Secure Storage
+* Auto Authentication Session
+
+### 🏠 Dashboard
+
+* Menampilkan daftar laundry milik pelanggan
+* Menampilkan status laundry terbaru
+* Refresh data secara langsung dari API
+
+### 📦 Detail Laundry
+
+* Informasi invoice
+* Detail layanan laundry
+* Berat atau jumlah item
+* Total pembayaran
+* Metode pembayaran
+* Status pembayaran
+
+### 🚚 Tracking Status
+
+Pelanggan dapat memantau progres laundry:
+
+* Antrian
+* Dicuci
+* Disetrika
+* Siap Diambil
+* Diambil
+
+### 👤 Profile
+
+* Melihat data profil
+* Mengubah nama pelanggan
+* Mengubah nomor telepon
+* Mengubah alamat
+
+### 🔔 User Experience
+
+* Loading Indicator
+* Pull To Refresh
+* Toast Notification
+* Responsive Mobile Interface
+
+---
+
+## 🛠️ Tech Stack
+
+| Technology          | Version |
+| ------------------- | ------- |
+| React Native        | 0.81    |
+| Expo                | 54      |
+| Expo Router         | 6       |
+| Axios               | 1.16    |
+| React Navigation    | 7       |
+| Secure Store        | 15      |
+| Lucide React Native | Latest  |
+
+---
+
+## 📂 Project Structure
+
+```text
+app/
+├── (tabs)/
+├── auth/
+├── profile/
+├── transaction/
+
+assets/
+components/
+hooks/
+services/
+utils/
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+---
 
-## Learn more
+## 🔗 Backend Integration
 
-To learn more about developing your project with Expo, look at the following resources:
+Aplikasi ini terhubung dengan Cleanify Backend API yang menyediakan:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+* Authentication API
+* Profile API
+* Laundry Status API
+* Transaction API
 
-## Join the community
+Pastikan Backend API berjalan sebelum menjalankan aplikasi mobile.
 
-Join our community of developers creating universal apps.
+---
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## 🚀 Installation
+
+### Clone Repository
+
+```bash
+git clone https://github.com/Russell2530/Cleanify-FE.git
+cd Cleanify-FE
+```
+
+### Install Dependencies
+
+```bash
+npm install
+```
+
+### Jalankan Project
+
+```bash
+npx expo start
+```
+
+---
+
+### Android
+
+```bash
+npx expo start --android
+```
+
+### iOS
+
+```bash
+npx expo start --ios
+```
+
+### Web
+
+```bash
+npx expo start --web
+```
+
+---
+
+## ⚙️ Environment Configuration
+
+Sesuaikan URL API pada file konfigurasi Axios.
+
+Contoh:
+
+```javascript
+const API_URL = "http://your-backend-url/api";
+```
+
+Jika menggunakan emulator Android:
+
+```javascript
+const API_URL = "http://10.0.2.2:8000/api";
+```
+
+Jika menggunakan perangkat fisik:
+
+```javascript
+const API_URL = "http://YOUR_LOCAL_IP:8000/api";
+```
+
+---
+
+## 📱 Application Flow
+
+1. Customer Login
+2. Sistem menyimpan token autentikasi
+3. Dashboard mengambil data laundry dari API
+4. Customer memantau status laundry
+5. Customer melihat detail transaksi
+6. Customer mengelola profil akun
+
+---
+
+## 🔄 Laundry Status Workflow
+
+```text
+Antrian
+   ↓
+Dicuci
+   ↓
+Disetrika
+   ↓
+Siap Diambil
+   ↓
+Diambil
+```
+
+---
+
+## 👨‍💻 Developer
+
+**Rafka Noor Putra**
+
+XI Rekayasa Perangkat Lunak (RPL)
+

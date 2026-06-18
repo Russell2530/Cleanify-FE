@@ -2,48 +2,82 @@ import { useState } from 'react';
 import {
     View, Text, TextInput, TouchableOpacity,
     StyleSheet, ActivityIndicator, KeyboardAvoidingView,
-    Platform, Alert, ScrollView
+    Platform, ScrollView, Image
 } from 'react-native';
 import { router } from 'expo-router';
-import { Eye, EyeOff, Shirt, LogIn } from 'lucide-react-native';
+import { Eye, EyeOff, LogIn } from 'lucide-react-native';
 import api, { saveToken } from '../utils/api';
 import { showError, showSuccess } from '../utils/toast';
 
 export default function LoginScreen() {
     const [email, setEmail]       = useState('');
-    const [password, setPassword] = useState('');
+    const [password, setPassword] = useState(''); // Tetap menyimpan password asli untuk API
+    const [displayPassword, setDisplayPassword] = useState(''); // Untuk tampilan sensor kustom
     const [showPass, setShowPass] = useState(false);
     const [loading, setLoading]   = useState(false);
-    const [error, setError]       = useState('');
 
-   const handleLogin = async () => {
-    if (!email || !password) {
-        showError('Email dan password wajib diisi.');
-        return;
-    }
-
-    setLoading(true);
-    setError('');
-
-    try {
-        const res = await api.post('/login', { email, password });
-        const { token, user } = res.data;
-
-        if (user.role !== 'customer') {
-            showError('Akun ini bukan akun pelanggan.');
-            setLoading(false);
+    const handleLogin = async () => {
+        if (!email || !password) {
+            showError('Email dan password wajib diisi.');
             return;
         }
 
-        await saveToken(token);
-        showSuccess('Selamat datang, ' + user.name + '!');
-        router.replace('/(tabs)');
-    } catch (err: any) {
-        showError(err.response?.data?.message || 'Login gagal. Coba lagi.');
-    } finally {
-        setLoading(false);
-    }
-};
+        setLoading(true);
+
+        try {
+            const res = await api.post('/login', { email, password });
+            const { token, user } = res.data;
+
+            if (user.role !== 'customer') {
+                showError('Akun ini bukan akun pelanggan.');
+                setLoading(false);
+                return;
+            }
+
+            await saveToken(token);
+            showSuccess('Selamat datang, ' + user.name + '!');
+            router.replace('/(tabs)');
+        } catch (err: any) {
+            showError(err.response?.data?.message || 'Login gagal. Coba lagi.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // Fungsi custom untuk handle input password agar bisa direkam
+    const handlePasswordChange = (text: string) => {
+        const trimmed = text.trimStart();
+        
+        if (showPass) {
+            // Jika mata sedang terbuka, teks asli langsung dimasukkan
+            setPassword(trimmed);
+            setDisplayPassword(trimmed);
+        } else {
+            // Jika mata tertutup, deteksi apakah user menambah atau menghapus karakter
+            if (trimmed.length > password.length) {
+                // User mengetik karakter baru
+                const newChar = trimmed.slice(-1);
+                const updatedPassword = password + newChar;
+                setPassword(updatedPassword);
+                setDisplayPassword('●'.repeat(updatedPassword.length));
+            } else {
+                // User menghapus karakter (backspace)
+                const updatedPassword = password.slice(0, trimmed.length);
+                setPassword(updatedPassword);
+                setDisplayPassword('●'.repeat(updatedPassword.length));
+            }
+        }
+    };
+
+    // Fungsi saat tombol mata di-klik
+    const toggleShowPass = () => {
+        if (!showPass) {
+            setDisplayPassword(password); // Tampilkan teks asli
+        } else {
+            setDisplayPassword('●'.repeat(password.length)); // Ubah ke titik-titik lagi
+        }
+        setShowPass(!showPass);
+    };
 
     return (
         <KeyboardAvoidingView
@@ -55,7 +89,10 @@ export default function LoginScreen() {
                 {/* Header */}
                 <View style={styles.header}>
                     <View style={styles.iconWrap}>
-                        <Shirt size={32} color="#fff" />
+                        <Image
+                            source={require('../assets/images/logos.png')}
+                            style={{ width: 60, height: 60, resizeMode: 'contain' }}
+                        />
                     </View>
                     <Text style={styles.appName}>Cleanify</Text>
                     <Text style={styles.appSub}>Lacak status laundry kamu</Text>
@@ -88,12 +125,12 @@ export default function LoginScreen() {
                                 style={styles.passwordInput}
                                 placeholder="Masukkan password"
                                 placeholderTextColor="#94a3b8"
-                                value={password}
-                                onChangeText={(text) => setPassword(text.trimStart())}
-                                secureTextEntry={!showPass}
+                                value={displayPassword}
+                                onChangeText={handlePasswordChange}
+                                secureTextEntry={false} // SEKARANG FALSE AGAR BISA DIREKAM OS HP
                             />
                             <TouchableOpacity
-                                onPress={() => setShowPass(!showPass)}
+                                onPress={toggleShowPass}
                                 style={styles.eyeBtn}
                             >
                                 {showPass
@@ -185,17 +222,6 @@ const styles = StyleSheet.create({
         fontSize: 13,
         color: '#94a3b8',
         marginBottom: 24,
-    },
-    errorBox: {
-        backgroundColor: '#fee2e2',
-        borderRadius: 10,
-        padding: 12,
-        marginBottom: 16,
-    },
-    errorText: {
-        color: '#dc2626',
-        fontSize: 13,
-        fontWeight: '500',
     },
     inputGroup: {
         marginBottom: 16,

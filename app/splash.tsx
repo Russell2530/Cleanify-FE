@@ -1,62 +1,60 @@
 import { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Animated } from 'react-native';
-import { Image } from 'react-native';
+import { View, Text, StyleSheet, Animated, Image } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { getToken } from '../utils/api';
 
 export default function SplashScreen() {
     const fadeAnim  = useRef(new Animated.Value(0)).current;
     const scaleAnim = useRef(new Animated.Value(0.8)).current;
-    const slideAnim = useRef(new Animated.Value(30)).current;
+    const slideAnim = useRef(new Animated.Value(20)).current;
 
     useEffect(() => {
         Animated.parallel([
             Animated.timing(fadeAnim, {
                 toValue: 1,
-                duration: 800,
+                duration: 900,
                 useNativeDriver: true,
             }),
             Animated.spring(scaleAnim, {
                 toValue: 1,
-                tension: 50,
+                tension: 40,
                 friction: 7,
                 useNativeDriver: true,
             }),
             Animated.timing(slideAnim, {
                 toValue: 0,
-                duration: 600,
+                duration: 700,
                 useNativeDriver: true,
             }),
         ]).start();
 
         setTimeout(async () => {
             const token = await getToken();
-            if (token) {
-                router.replace('/(tabs)');
-            } else {
-                router.replace('/login');
-            }
-        }, 2000);
+            router.replace(token ? '/(tabs)' : '/login');
+        }, 2500);
     }, []);
 
     return (
-        <View style={styles.container}>
+        <LinearGradient
+            colors={['#1e40af', '#3b82f6', '#93c5fd']}
+            style={styles.container}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 1 }}
+        >
             <Animated.View style={[
-                styles.logoWrap,
-                { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }
+                styles.center,
+                {
+                    opacity: fadeAnim,
+                    transform: [{ scale: scaleAnim }, { translateY: slideAnim }]
+                }
             ]}>
-                <View style={styles.iconBox}>
+                <View style={styles.logoWrap}>
                     <Image
-                        source={require('../assets/images/logoo.png')}
-                        style={{ width: 80, height: 80, resizeMode: 'contain' }}
+                        source={require('../assets/images/logos.png')}
+                        style={styles.logo}
                     />
                 </View>
-            </Animated.View>
-
-            <Animated.View style={[
-                styles.textWrap,
-                { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }
-            ]}>
                 <Text style={styles.appName}>Cleanify</Text>
                 <Text style={styles.appSub}>Laundry Management System</Text>
             </Animated.View>
@@ -64,46 +62,45 @@ export default function SplashScreen() {
             <Animated.View style={[styles.footer, { opacity: fadeAnim }]}>
                 <Text style={styles.footerText}>© 2026 Cleanify</Text>
             </Animated.View>
-        </View>
+        </LinearGradient>
     );
 }
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#1e40af',
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    center: {
+        alignItems: 'center',
     },
     logoWrap: {
-        marginBottom: 24,
-    },
-    iconBox: {
-        width: 96,
-        height: 96,
-        borderRadius: 28,
-        backgroundColor: 'rgba(255,255,255,0.15)',
+        width: 80,
+        height: 80,
+        borderRadius: 40,
+        backgroundColor: 'rgba(255,255,255,0.2)',
         alignItems: 'center',
         justifyContent: 'center',
+        marginBottom: 16,
         borderWidth: 1.5,
         borderColor: 'rgba(255,255,255,0.3)',
     },
-    iconText: {
-        fontSize: 44,
-    },
-    textWrap: {
-        alignItems: 'center',
+    logo: {
+        width: 70,
+        height: 70,
+        resizeMode: 'contain',
     },
     appName: {
-        fontSize: 36,
+        fontSize: 32,
         fontWeight: '800',
         color: '#fff',
-        letterSpacing: -1,
+        letterSpacing: -0.5,
         marginBottom: 6,
     },
     appSub: {
-        fontSize: 14,
-        color: 'rgba(255,255,255,0.6)',
+        fontSize: 13,
+        color: 'rgba(255,255,255,0.7)',
         fontWeight: '500',
     },
     footer: {
@@ -112,6 +109,6 @@ const styles = StyleSheet.create({
     },
     footerText: {
         fontSize: 12,
-        color: 'rgba(255,255,255,0.3)',
+        color: 'rgba(255,255,255,0.4)',
     },
 });
